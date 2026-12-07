@@ -5,75 +5,64 @@ Run these files in pgAdmin's Query Tool, in this order, against the restored `ec
 | File | Purpose |
 |---|---|
 | `01_review_comment_tables.sql` | Creates the `review` and `comment` tables (re-runnable) |
-| `02_review_comment_routines.sql` | `create_review`, `update_review`, `delete_review`, `get_reviews`, `create_comment`, `get_comments`, `delete_comment` |
-| `03_tests_review_comment.sql` | Success and error test cases (screenshot these for the report) |
-| `04_sale_order_summary.sql` | `get_sale_order_summary` for the admin dashboard |
-| `05_tests_sale_order_summary.sql` | Dashboard test cases |
+| `02_review_comment_routines.sql` | `create_review`, `update_review`, `delete_review`, `get_reviews`, `create_comment`, `get_comments`, `get_comment_depth`, `delete_comment` |
+| `03_tests_review_comment.sql` | Success and error test cases for reviews and comments |
+| `04_sale_order_summary.sql` | `get_age_group` and `get_sale_order_summary` for the admin dashboard |
+| `05_tests_sale_order_summary.sql` | Test cases for the dashboard function |
 
-At submission time, export `functions_&_stored_procedures.sql` from pgAdmin as the brief describes (Backup → Plain → Only schemas).
+`functions_&_stored_procedures.sql` in the repository root is the pgAdmin export (Backup -> Plain -> Only schemas) of the final database.
 
----
+## 1. New entities
 
-## 1. New entities (put these in the Lucidchart ERD)
+**review**
 
-**review**: `id` PK · `member_id` FK→member · `product_id` FK→product · `rating` SMALLINT 1–5 · `review_text` VARCHAR(1000) · `created_at` · `updated_at`
-- UNIQUE (`member_id`, `product_id`)
-- Relationships: member 1 ── 0..* review; product 1 ── 0..* review
-
-**comment**: `id` PK · `review_id` FK→review (ON DELETE CASCADE) · `member_id` FK→member · `parent_comment_id` self-FK (NULL = top-level) · `comment_text` VARCHAR(500) · `is_deleted` · `created_at` · `deleted_at`
-- Composite FK (`parent_comment_id`, `review_id`) → comment(`id`, `review_id`)
-- Relationships: review 1 ── 0..* comment; member 1 ── 0..* comment; comment 0..1 ── 0..* comment (replies, recursive)
-
-## 2. Design decisions and assumptions (be ready to explain each in the interview)
-
-1. **One review per member per product.** A member can buy the same product in many orders, but one product gets one opinion from them, which they edit as it changes (Amazon/Shopee work the same way). This prevents spam and keeps average ratings fair. It is enforced by a UNIQUE constraint, so it holds even if two requests arrive at the same moment.
-2. **Eligibility uses `EXISTS`, not a JOIN.** A member may have bought the product in several COMPLETED orders. `EXISTS` stops at the first match and returns no duplicate rows.
-3. **`review` has no link to `sale_order_item`.** The review describes the product, not one order. Linking it to a single order line would make the purchase history the owner of the review.
-4. **`created_at` and `updated_at` are separate columns.** The UI shows "Last Updated", and keeping the original post time costs only one column.
-5. **Comments use an adjacency list** (`parent_comment_id` pointing back to the same table), which allows unlimited nesting. The tree is read with a **recursive CTE**. Each row carries `depth` for indentation and `sort_path` (an array of ancestor ids) for depth-first display order.
-6. **The composite FK `(parent_comment_id, review_id)`** guarantees in the schema itself that a reply belongs to the same review as its parent. A plain self-FK would allow a reply on review A to point to a comment on review B.
-7. **Graceful delete.** A comment with replies is soft-deleted: its text is wiped and it shows as `[deleted]`, so other members' replies are not lost. A comment with no replies is hard-deleted, and any `[deleted]` ancestors left with no replies are removed too. A CHECK constraint keeps `is_deleted`, `comment_text` and `deleted_at` consistent.
-8. **Review deletion removes the whole thread.** `delete_review` deletes the comments explicitly (and returns how many), and `ON DELETE CASCADE` is a second safeguard.
-9. **Access rules are enforced in the database:**
-   - Only the author can update or delete their review or comment.
-   - The review author cannot post a top-level comment on their own review.
-   - The review author can reply only to *other* members' comments.
-   - Nobody can reply to a deleted comment.
-10. **Indexes** on `review(product_id)`, `comment(review_id)`, `comment(parent_comment_id)` and `comment(member_id)` cover the lookups the app runs. `get_comments(p_product_id => …)` loads every thread on a product page in one query instead of one query per review (no N+1).
-11. **Text is trimmed and length-limited** in the procedures, and the table CHECK constraints apply the same rules again, so bad data cannot get in even through direct SQL.
-
-## 3. Error convention (the backend maps these to HTTP status codes)
-
-| SQLSTATE | Meaning | HTTP |
+| Column | Type | Constraints |
 |---|---|---|
-| `22023` | invalid input | 400 |
-| `42501` | not allowed (ownership or business rule) | 403 |
-| `P0002` | not found | 404 |
-| `23505` | duplicate review | 409 |
+| `id` | SERIAL | PK |
+| `member_id` | INTEGER | NOT NULL, FK -> `member(id)` |
+| `product_id` | INTEGER | NOT NULL, FK -> `product(id)` |
+| `rating` | INTEGER | NOT NULL, CHECK 1 to 5 |
+| `review_text` | VARCHAR(1000) | NOT NULL, CHECK not blank |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP |
+| `updated_at` | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP |
 
-In Node, `err.code` holds the SQLSTATE and `err.message` holds the user-friendly text, so the controller can do:
+`UNIQUE (member_id, product_id)`
 
-```js
-const STATUS = { "22023": 400, "42501": 403, "P0002": 404, "23505": 409 };
-res.status(STATUS[err.code] || 500).json({ success: false, message: STATUS[err.code] ? err.message : "Server error." });
-```
+**comment**
 
-Calling from the model (procedures return their INOUT values as a row):
+| Column | Type | Constraints |
+|---|---|---|
+| `id` | SERIAL | PK |
+| `review_id` | INTEGER | NOT NULL, FK -> `review(id)` ON DELETE CASCADE |
+| `member_id` | INTEGER | NOT NULL, FK -> `member(id)` |
+| `parent_comment_id` | INTEGER | NULL, FK -> `comment(id)` ON DELETE CASCADE (NULL = top-level comment) |
+| `comment_text` | VARCHAR(500) | NOT NULL |
+| `is_deleted` | BOOLEAN | NOT NULL, DEFAULT FALSE |
+| `created_at` | TIMESTAMP | NOT NULL, DEFAULT CURRENT_TIMESTAMP |
+| `deleted_at` | TIMESTAMP | NULL |
 
-```js
-await query("CALL create_review($1, $2, $3, $4, NULL)", [memberId, productId, rating, text]);
-await query("SELECT * FROM get_reviews($1)", [memberId]);
-```
+Relationships: a member writes many reviews; a product has many reviews; a review has many comments; a member writes many comments; a comment has many replies (self-referencing 1:M).
 
-## 4. `get_sale_order_summary`
+## 2. Design decisions and assumptions
 
-All filters are optional and can be combined. Grouping and sorting use whitelisted values and static SQL (no dynamic `EXECUTE`), so the function cannot be hit by SQL injection.
+1. **One review per member per product.** A member can buy the same product in several orders, so `UNIQUE (member_id, product_id)` keeps one review per product. The member updates it instead of posting duplicates.
+2. **Review only after a completed order.** `create_review` checks that the member has a `sale_order` with status `COMPLETED` containing the product. Orders that are `PACKING` or `CANCELLED` do not count.
+3. **No `sale_order_id` in `review`.** The review is about the product, not a particular order, so storing the order would add a dependency that is not needed (and would break the one-review-per-product rule).
+4. **Separate `created_at` and `updated_at`.** Keeps the original post time while showing "Last Updated" on the page.
+5. **Self-referencing `parent_comment_id`.** Supports replies to replies at any depth with a single `comment` table. `get_comment_depth` uses a `WHILE` loop to work out how deeply a comment is nested, and the page indents it by that depth.
+6. **Top-level comments and the review author.** Other members can post top-level comments. The review author cannot post a top-level comment on their own review, but can reply to comments from other members. Assumption: the author also cannot reply to their own comment, since that would work like a top-level comment.
+7. **Graceful delete.** A comment that has replies is soft-deleted (`is_deleted = TRUE`, text set to `'[deleted]'`, author hidden) so the replies under it still make sense. A comment with no replies is hard-deleted, and any `[deleted]` parents left with no replies are removed in a loop. Nobody can reply to a deleted comment.
+8. **Cascade delete on reviews.** `ON DELETE CASCADE` on `comment.review_id` means deleting a review deletes all its comments.
+9. **Validation in the database.** Every rule (input, ownership, purchase, reply rules) is checked with `IF ... RAISE EXCEPTION` inside the stored procedures and functions, so the rules work the same from the app and from pgAdmin. The app shows the exception message to the user.
 
-- Filters: `p_start_date`, `p_end_date` (inclusive), `p_gender`, `p_product_type`, `p_status`, `p_age_group`
-- `p_group_by`: `none` | `product` | `product_type` | `customer` | `gender` | `age_group` | `month` | `status`
-- `p_sort_by`: `order_date` | `total_amount` | `quantity` | `order_count` | `customer_name` | `label` | `status`
-- `p_sort_dir`: `ASC` | `DESC`
+## 3. Admin dashboard: `get_sale_order_summary`
 
-In detail mode, every row also carries the KPI totals (orders, customers, revenue, average order value), so the stat cards come from the database, as the brief requires. Test 1 reproduces the brief's sample exactly: 2 orders, S$156.30 revenue, S$78.15 average order value.
+Joins `sale_order`, `member`, `sale_order_item` and `product`.
 
-Assumption: age group uses the member's **current** age. Buckets are Under 25, 25-34, 35-44, 45 and above.
+| Feature | Parameters |
+|---|---|
+| Filtering | start date, end date, gender, product type, order status, age group (`NULL` = no filter) |
+| Grouping and aggregation | `none` (order-line detail), `product`, `product_type`, `customer`, `gender`, `age_group`, `month`, `status`. Each group returns `COUNT` of orders and customers, `SUM` of quantity and revenue, average order value and % of revenue |
+| Sorting | `order_date`, `total_amount`, `quantity`, `order_count`, `customer_name`, `label`, `status`, ascending or descending |
+
+All of these can be combined, e.g. completed orders from female customers aged 25-34, grouped by product, sorted by revenue. Every row also carries the overall totals for the filtered data, which the stat cards show. Group, sort and filter values are checked against fixed lists, and invalid values raise an error.
