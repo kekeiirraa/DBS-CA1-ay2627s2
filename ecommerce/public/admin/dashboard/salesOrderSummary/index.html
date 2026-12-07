@@ -109,21 +109,13 @@
           <!-- Start Date -->
           <div class="filter-group">
             <label class="filter-label">Start Date</label>
-            <input
-              type="date"
-              id="startDate"
-              class="filter-input"
-            />
+            <input type="date" id="startDate" class="filter-input"/>
           </div>
 
           <!-- End Date -->
           <div class="filter-group">
             <label class="filter-label">End Date</label>
-            <input
-              type="date"
-              id="endDate"
-              class="filter-input"
-            />
+            <input type="date" id="endDate" class="filter-input"/>
           </div>
 
           <!-- Product Category -->
@@ -147,24 +139,25 @@
             </select>
           </div>
 
-          <!-- Sort By -->
-          <div class="filter-group">
-            <label class="filter-label">Sort By</label>
-            <select id="sortBy" class="filter-input">
-              <option value="order_date">Order Date (Latest First)</option>
-              <option value="total_amount">Total Amount (Highest First)</option>
-              <option value="customer_name">Customer Name (A–Z)</option>
-              <option value="status">Status</option>
-            </select>
-          </div>
-
-          <!-- Gender (bonus filter) -->
+          <!-- Gender -->
           <div class="filter-group">
             <label class="filter-label">Gender</label>
             <select id="genderFilter" class="filter-input">
               <option value="">All Genders</option>
               <option value="M">Male</option>
               <option value="F">Female</option>
+            </select>
+          </div>
+
+          <!-- Age Group -->
+          <div class="filter-group">
+            <label class="filter-label">Age Group</label>
+            <select id="ageGroupFilter" class="filter-input">
+              <option value="">All Age Groups</option>
+              <option value="Under 25">Under 25</option>
+              <option value="25-34">25-34</option>
+              <option value="35-44">35-44</option>
+              <option value="45 and above">45 and above</option>
             </select>
           </div>
 
@@ -176,6 +169,44 @@
               <option value="COMPLETED">Completed</option>
               <option value="PACKING">Packing</option>
               <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+
+          <!-- Group By -->
+          <div class="filter-group">
+            <label class="filter-label">Group By</label>
+            <select id="groupBy" class="filter-input">
+              <option value="none">None (Order Line Detail)</option>
+              <option value="product">Product</option>
+              <option value="product_type">Product Category</option>
+              <option value="customer">Customer</option>
+              <option value="gender">Gender</option>
+              <option value="age_group">Age Group</option>
+              <option value="month">Month</option>
+              <option value="status">Order Status</option>
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="filter-group">
+            <label class="filter-label">Sort By</label>
+            <select id="sortBy" class="filter-input">
+              <option value="order_date">Order Date</option>
+              <option value="total_amount">Total Amount / Revenue</option>
+              <option value="quantity">Quantity</option>
+              <option value="order_count">Order Count</option>
+              <option value="customer_name">Customer Name</option>
+              <option value="label">Group Label</option>
+              <option value="status">Status</option>
+            </select>
+          </div>
+
+          <!-- Sort Direction -->
+          <div class="filter-group">
+            <label class="filter-label">Sort Direction</label>
+            <select id="sortDir" class="filter-input">
+              <option value="DESC">Descending (High / Latest)</option>
+              <option value="ASC">Ascending (Low / A–Z)</option>
             </select>
           </div>
 
@@ -201,7 +232,7 @@
 
         <div class="table-wrapper">
           <table class="data-table" id="summaryTable">
-            <thead>
+            <thead id="summaryTableHead">
               <tr>
                 <th>Order ID</th>
                 <th>Order Date</th>
@@ -233,7 +264,7 @@
   </div>
 
   <footer class="footer">
-    <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
+    <p>© 2026 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
   </footer>
 
   <script src="script.js"></script>
