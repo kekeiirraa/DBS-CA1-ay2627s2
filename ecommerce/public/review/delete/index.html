@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete Review – HydroMax Shop</title>
+  <link rel="stylesheet" href="/review/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/product/retrieve" class="nav-brand">
+      <span class="nav-icon">💧</span>
+      <span>HydroMax Shop</span>
+    </a>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve" class="nav-link">Products</a>
+      <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+      <a href="/review/create" class="nav-link">Write a Review</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Delete Review</h1>
+      <p>Deleting a review will also remove all comments associated with it</p>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div id="message" class="message hidden"></div>
+
+    <div class="card">
+      <form id="deleteReviewForm">
+        <div class="form-group">
+          <label for="reviewId" class="form-label">Review ID</label>
+          <input type="number" id="reviewId" class="form-control" min="1" required />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-danger" id="submitBtn">Delete</button>
+          <a href="/review/retrieve/all" class="btn btn-secondary">Back to My Reviews</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HydroMax Shop · ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/review/delete/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Retrieve All My Reviews – HydroMax Shop</title>
+  <link rel="stylesheet" href="/review/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/product/retrieve" class="nav-brand">
+      <span class="nav-icon">💧</span>
+      <span>HydroMax Shop</span>
+    </a>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve" class="nav-link">Products</a>
+      <a href="/review/retrieve/all" class="nav-link active">My Reviews</a>
+      <a href="/review/create" class="nav-link">Write a Review</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Retrieve All My Reviews</h1>
+      <p>View, update, or delete reviews you have written</p>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div id="message" class="message hidden"></div>
+    <div id="reviewList" class="review-list">
+      <div class="empty-state"><p>Loading your reviews...</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HydroMax Shop · ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/review/retrieve/all/script.js"></script>
+</body>
+</html>

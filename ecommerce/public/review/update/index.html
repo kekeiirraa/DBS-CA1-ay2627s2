@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Review – HydroMax Shop</title>
+  <link rel="stylesheet" href="/review/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/product/retrieve" class="nav-brand">
+      <span class="nav-icon">💧</span>
+      <span>HydroMax Shop</span>
+    </a>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve" class="nav-link">Products</a>
+      <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+      <a href="/review/create" class="nav-link">Write a Review</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Update Review</h1>
+      <p>Edit the rating or text for your existing review</p>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div id="message" class="message hidden"></div>
+
+    <div class="card">
+      <form id="updateReviewForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reviewId" class="form-label">Review ID</label>
+            <input type="number" id="reviewId" class="form-control" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="rating" class="form-label">Rating</label>
+            <select id="rating" class="form-control">
+              <option value="">Select rating</option>
+              <option value="5">5 - ★★★★★ (Excellent)</option>
+              <option value="4">4 - ★★★★☆ (Good)</option>
+              <option value="3">3 - ★★★☆☆ (Average)</option>
+              <option value="2">2 - ★★☆☆☆ (Poor)</option>
+              <option value="1">1 - ★☆☆☆☆ (Very Poor)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewText" class="form-label">Review Text</label>
+          <textarea id="reviewText" class="form-control" maxlength="1000" placeholder="Enter updated review text..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Update</button>
+          <a href="/review/retrieve/all" class="btn btn-secondary">Back to My Reviews</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 HydroMax Shop · ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/review/update/script.js"></script>
+</body>
+</html>
