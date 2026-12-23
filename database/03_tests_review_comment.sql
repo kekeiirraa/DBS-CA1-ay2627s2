@@ -1,19 +1,16 @@
 -- =====================================================================
--- Test script for the REVIEW and COMMENT routines
--- Run in pgAdmin Query Tool one block at a time and screenshot the
--- results for the report.
+-- Tests for the REVIEW and COMMENT routines 
+-- Re-run 01 first so tables are empty and ids start from 1
+-- Run one block at a time in pgAdmin
 --
--- Members: 2 = johnsmith, 3 = janetaylor, 4 = mikewong
---   johnsmith (2) has COMPLETED orders for products 1, 3, 5, 11, 17
---   janetaylor (3) has COMPLETED orders for products 2, 5, 7, 8, 11
---
--- Starts from empty review/comment tables so the ids below are fixed:
+-- members: 2 = johnsmith, 3 = janetaylor, 4 = mikewong
+--   johnsmith  completed orders: products 1, 3, 5, 11, 17
+--   janetaylor completed orders: products 2, 5, 7, 8, 11
+-- reviews made below:
 --   review 1 = johnsmith / product 5
 --   review 2 = janetaylor / product 5
 --   review 3 = johnsmith / product 1
 -- =====================================================================
-TRUNCATE public.comment, public.review RESTART IDENTITY;
-
 
 -- ---------- REVIEW: success ----------
 CALL create_review(2, 5, 5, 'Awesome bottle, keeps water cold all day', NULL);

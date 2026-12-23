@@ -1,11 +1,9 @@
 -- =====================================================================
--- Test script for get_sale_order_summary (screenshot each result)
--- Parameters, in order:
---   start_date, end_date, gender, product_type, status, age_group,
---   group_by, sort_by, sort_dir
--- NULL = no filter.
--- group_by : none | product | product_type | customer | gender | age_group | month | status
--- sort_by  : order_date | total_amount | quantity | order_count | customer_name | label | status
+-- Tests for get_sale_order_summary (screenshot each result)
+-- params in order: start_date, end_date, gender, product_type, status, age_group, group_by, sort_by, sort_dir
+-- NULL = no filter
+-- group_by: none | product | product_type | customer | gender | age_group | month | status
+-- sort_by : order_date | total_amount | quantity | order_count | customer_name | label | status
 -- =====================================================================
 
 -- 1. Order lines from 1-10 Jan 2025, latest first

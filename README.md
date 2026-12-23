@@ -1,11 +1,6 @@
-# HydroMax Shop – ST0525 Database Systems CA1
+# HydroMax Shop – DBS CA1
 
-Online shopping web application built with Node.js, Express, and PostgreSQL for **ST0525 Database Systems (CA1)**.
-
-## Prerequisites
-
-- **Node.js** (v18+ recommended) and **npm**
-- **PostgreSQL** (v15+ recommended) & **pgAdmin 4**
+Online shopping web application built with Node.js, Express, and PostgreSQL for **DBS CA1**.
 
 ## Setup & Installation
 
@@ -16,7 +11,7 @@ Online shopping web application built with Node.js, Express, and PostgreSQL for 
    1. `database/01_review_comment_tables.sql` – creates the `review` and `comment` tables and constraints.
    2. `database/02_review_comment_routines.sql` – creates the stored procedures and functions for reviews and comments (`create_review`, `update_review`, `delete_review`, `get_reviews`, `create_comment`, `get_comments`, `get_comment_depth`, `delete_comment`).
    3. `database/04_sale_order_summary.sql` – creates `get_age_group` and `get_sale_order_summary` for the admin dashboard.
-   4. *(Optional)* Run `database/03_tests_review_comment.sql` and `database/05_tests_sale_order_summary.sql` in pgAdmin to check all routines (`03` clears the review and comment tables first).
+   4. _(Optional)_ Run `database/03_tests_review_comment.sql` and `database/05_tests_sale_order_summary.sql` in pgAdmin to check all routines (re-run `01` first so `03` starts from empty tables).
 
 ### 2. Application Setup
 
@@ -49,12 +44,12 @@ Online shopping web application built with Node.js, Express, and PostgreSQL for 
 
 All seeded accounts use the password `password`.
 
-| Username | Role | Notes |
-|---|---|---|
-| `admin` | ADMIN | Redirected to the admin dashboard |
-| `johnsmith` | USER | Completed orders for products 1, 3, 5, 11, 17 |
-| `janetaylor` | USER | Completed orders for products 2, 5, 7, 8, 11 |
-| `mikewong` | USER | |
+| Username     | Role  | Notes                                         |
+| ------------ | ----- | --------------------------------------------- |
+| `admin`      | ADMIN | Redirected to the admin dashboard             |
+| `johnsmith`  | USER  | Completed orders for products 1, 3, 5, 11, 17 |
+| `janetaylor` | USER  | Completed orders for products 2, 5, 7, 8, 11  |
+| `mikewong`   | USER  |                                               |
 
 ## Database routines
 
